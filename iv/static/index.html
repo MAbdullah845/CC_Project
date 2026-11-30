@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IntelliVision – Visual Compiler Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8ecf4;--sf:#fff;--ink:#16213a;--mut:#58637d;--ln:#cbd3e4;--ac:#2a62e8;--acs:#e3ebff;--ok:#17703f;--wn:#955300;--er:#ad2119;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1322;--sf:#151d31;--ink:#e6ebf7;--mut:#9aa6c3;--ln:#2a3552;--ac:#7aa2ff;--acs:#1e2b4d;--ok:#5fd394;--wn:#f0b04d;--er:#ff8a80}}
+:root[data-theme=dark]{--bg:#0d1322;--sf:#151d31;--ink:#e6ebf7;--mut:#9aa6c3;--ln:#2a3552;--ac:#7aa2ff;--acs:#1e2b4d;--ok:#5fd394;--wn:#f0b04d;--er:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px 4px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut)}
+.sp{flex:1}
+button,select{font:inherit;color:inherit;background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+:root[data-theme=dark] button.pri,:root:not([data-theme=light]) button.pri{color:#0d1322}
+button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#ph{display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px}
+.ph{border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:2px 12px;font-size:13px}
+.ph i{font-style:normal;font-weight:700;margin-right:4px}.ph.ok i{color:var(--ok)}.ph.fail{border:2px solid var(--er)}.ph.fail i{color:var(--er)}.ph.skip{color:var(--mut);border-style:dashed}
+.app{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:12px;padding:8px 14px 20px;align-items:start}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+.pn{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:12px;min-width:0}
+textarea{width:100%;font:13px/1.5 "IBM Plex Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:6px;padding:8px;resize:vertical;tab-size:2}
+#src{height:300px}
+#stale{display:none;color:var(--wn);font-weight:600;font-size:13px}
+.dg{display:block;width:100%;text-align:left;margin-top:6px;font-size:13px}
+.dg.error{border-left:5px solid var(--er)}.dg.warning{border-left:5px solid var(--wn);border-style:dashed dashed dashed solid}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+nav button[aria-selected=true]{background:var(--acs);border-color:var(--ac);font-weight:600}
+.n{color:var(--mut);margin:0 0 10px}
+.er{color:var(--er)}
+table{border-collapse:collapse;width:100%;font-size:13px;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--ln);padding:4px 8px;text-align:left;white-space:nowrap}
+tr[data-s]{cursor:pointer}tr[data-s]:hover{background:var(--acs)}
+pre{font:13px/1.5 "IBM Plex Mono",monospace;background:var(--bg);padding:8px;border-radius:6px;overflow-x:auto;margin:6px 0}
+code,.mono{font-family:"IBM Plex Mono",monospace}
+details{margin-left:14px}summary{cursor:pointer}
+.lf{margin-left:34px}
+.tree{overflow-x:auto;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.rm{background:color-mix(in srgb,var(--er) 18%,transparent)}.ad{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+label{margin-right:14px;display:inline-block}
+svg text{font:12px "IBM Plex Mono",monospace;fill:var(--ink)}svg{display:block;margin:6px 0}
+#ph .ph{box-shadow:0 1px 0 var(--ln)}
+header{background:#0f1830;color:#eef2fc;padding:10px 16px;border-bottom:3px solid var(--ac)}
+.brand{display:flex;gap:10px;align-items:center}header h1{font-size:19px;color:#fff}header p{color:#a9b6d6;font-size:12px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--ac);display:grid;place-items:center}.logo svg{margin:0}
+header select,header button:not(.pri){background:#1a2747;color:#eef2fc;border-color:#33456f}#stale{color:#ffd28a}
+#ph{padding:10px 16px;gap:0;background:var(--sf);border-bottom:1px solid var(--ln);overflow-x:auto;flex-wrap:nowrap}
+.ph{border:0;border-radius:8px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;font-size:13px;white-space:nowrap}
+.ph::after{content:"";width:26px;height:2px;background:var(--ln);margin-left:6px}.ph:last-child::after{display:none}
+.ph i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--ln);margin:0}
+.ph.ok i{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.ph.fail{border:0}.ph.fail i{border-color:var(--er);background:color-mix(in srgb,var(--er) 15%,transparent)}
+#kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:12px 16px 0}
+.kc{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;border-left:5px solid var(--ac)}.kc b{display:block;font-size:26px;line-height:1.1}.kc span{color:var(--mut);font-size:12px}
+.app{grid-template-columns:minmax(320px,440px) 1fr;padding:12px 16px 20px}
+.ed-pn{padding:0;overflow:hidden}.tabbar{display:flex;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--ln);padding:0 8px;font-size:12px;color:var(--mut);align-items:center}
+.ftab{background:var(--sf);padding:7px 14px;border-top:3px solid var(--ac);color:var(--ink)}
+.ed{display:flex;background:var(--sf)}#gut{margin:0;border-radius:0;background:var(--bg);color:var(--mut);text-align:right;padding:8px;min-width:44px;overflow:hidden;height:300px;user-select:none}
+#src{flex:1;min-width:0;border:0;border-radius:0;height:300px;resize:none;white-space:pre;overflow:auto;background:var(--sf)}
+.ed-pn .n{padding:0 12px;margin-top:8px}.ph3{margin:10px 12px 0;font-size:14px}#dg{padding:0 12px 12px}
+.ws{display:grid;grid-template-columns:160px 1fr;gap:14px;padding:0}
+.ws nav{display:flex;flex-direction:column;gap:2px;margin:0;padding:10px 6px;border-right:1px solid var(--ln);background:var(--bg);border-radius:8px 0 0 8px}
+.ws nav button{text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;white-space:nowrap}.ws nav button[aria-selected=true]{background:var(--acs);box-shadow:inset 3px 0 var(--ac)}
+#body{padding:14px 14px 14px 0;min-width:0}
+#sb{padding:6px 16px;font-size:12px;color:var(--mut);border-top:1px solid var(--ln);background:var(--sf)}
+@media(max-width:900px){.app{grid-template-columns:1fr}.ws{grid-template-columns:1fr;gap:0}.ws nav{flex-direction:row;overflow-x:auto;border-right:0;border-radius:8px 8px 0 0}#body{padding:12px}}
+.ew{position:relative;flex:1;min-width:0}#hl{position:absolute;inset:0;margin:0;border-radius:0;background:var(--sf);padding:8px;overflow:hidden;white-space:pre;pointer-events:none;color:var(--ink)}
+#src{position:relative;background:transparent!important;color:transparent;caret-color:var(--ink)}
+.hk{color:var(--ac);font-weight:600}.hn{color:var(--wn)}.hc{color:var(--mut);font-style:italic}
+input[type=search]{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:6px 10px;width:100%;max-width:320px}
+</style></head><body>
+<header><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V13M12 13L6.5 17M12 13l5.5 4"/></svg></div><div><h1>IntelliVision</h1><p>Visual compiler studio: follow every phase, understand every decision.</p></div></div><span class="sp"></span>
+<span id="stale" role="status">Source changed. Press Analyze to refresh results.</span>
+<select id="ex" aria-label="Example program"></select><button class="pri" id="go">Analyze</button><button id="cl">Clear</button><button id="th" aria-label="Toggle light or dark theme">◐ Theme</button></header>
+<div id="ph" aria-label="Phase timeline"></div><div id="kp"></div>
+<main class="app">
+<section class="pn ed-pn"><div class="tabbar"><span class="ftab">program.iv</span><span>IV-Lang 1</span></div>
+<div class="ed"><pre id="gut" aria-hidden="true"></pre><div class="ew"><pre id="hl" aria-hidden="true"></pre><textarea id="src" spellcheck="false" wrap="off" aria-label="IV-Lang source"></textarea></div></div>
+<p class="n" style="margin-top:6px">Types: int, float, bool. Statements: declaration, assignment, print(expr), if/else, while, blocks. Comments start with //.</p>
+<h3 class="ph3">Problems</h3><div id="dg"></div></section>
+<section class="pn ws"><nav id="nav" role="tablist"></nav><div id="body"></div></section>
+</main><footer id="sb"></footer>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GR=`Program -> StmtList
+StmtList -> Stmt StmtList | e
+Stmt -> Type id DeclTail ; | id = Expr ; | print ( Expr ) ; | if ( Expr ) Block ElsePart | while ( Expr ) Block | Block
+Type -> int | float | bool
+DeclTail -> = Expr | e
+ElsePart -> else Block | e
+Block -> { StmtList }
+Expr -> AndE OrT
+OrT -> || AndE OrT | e
+AndE -> EqE AndT
+AndT -> && EqE AndT | e
+EqE -> RelE EqT
+EqT -> EqOp RelE EqT | e
+EqOp -> == | !=
+RelE -> AddE RelT
+RelT -> RelOp AddE RelT | e
+RelOp -> < | > | <= | >=
+AddE -> MulE AddT
+AddT -> AddOp MulE AddT | e
+AddOp -> + | -
+MulE -> Un MulT
+MulT -> MulOp Un MulT | e
+MulOp -> * | / | %
+Un -> ! Un | - Un | Prim
+Prim -> intlit | floatlit | true | false | id | ( Expr )`;
+/* ---------- grammar analysis (generic, "e" = epsilon) ---------- */
+function gram(text){const P=[],N=[];
+ text.split('\n').forEach(l=>{if(!l.includes('->'))return;const[a,b]=l.split('->'),A=a.trim();if(!N.includes(A))N.push(A);let cur=[];b.trim().split(/\s+/).forEach(s=>{if(s==='|'){P.push([A,cur]);cur=[]}else if(s!=='e')cur.push(s)});P.push([A,cur])});
+ const isN=s=>N.includes(s),nul={},F={},Fo={};N.forEach(n=>{F[n]=new Set;Fo[n]=new Set});
+ let ch=1;while(ch){ch=0;P.forEach(([A,r])=>{if(!nul[A]&&r.every(s=>isN(s)&&nul[s])){nul[A]=1;ch=1}})}
+ const fs=seq=>{const o=new Set;let n=1;for(const s of seq){if(isN(s))F[s].forEach(x=>o.add(x));else o.add(s);if(!(isN(s)&&nul[s])){n=0;break}}return{o,n}};
+ ch=1;while(ch){ch=0;P.forEach(([A,r])=>fs(r).o.forEach(x=>{if(!F[A].has(x)){F[A].add(x);ch=1}}))}
+ if(N.length)Fo[N[0]].add('$');
+ ch=1;while(ch){ch=0;P.forEach(([A,r])=>r.forEach((s,i)=>{if(!isN(s))return;const{o,n}=fs(r.slice(i+1)),add=x=>{if(!Fo[s].has(x)){Fo[s].add(x);ch=1}};o.forEach(add);if(n)Fo[A].forEach(add)}))}
+ const T={};P.forEach(([A,r],i)=>{const{o,n}=fs(r),ts=new Set(o);if(n)Fo[A].forEach(x=>ts.add(x));ts.forEach(t=>(T[A+','+t]??=[]).push(i))});
+ const conf=Object.entries(T).filter(([k,v])=>v.length>1);
+ const E={};N.forEach(n=>E[n]=new Set);P.forEach(([A,r])=>{for(const s of r){if(isN(s))E[A].add(s);if(!(isN(s)&&nul[s]))break}});
+ const lr=[];N.forEach(n=>{const seen=new Set,st=[...E[n]];while(st.length){const x=st.pop();if(x===n){lr.push(n);break}if(!seen.has(x)){seen.add(x);E[x]&&E[x].forEach(y=>st.push(y))}}});
+ const cp=[];N.forEach(n=>{const f=P.filter(p=>p[0]===n&&p[1].length).map(p=>p[1][0]),d=f.filter((x,i)=>f.indexOf(x)!==i);if(d.length)cp.push(n+' (shared start: '+[...new Set(d)].join(', ')+')')});
+ return{P,N,nul,F,Fo,T,conf,lr,cp,cells:Object.keys(T).length}}
+const GD=gram(GR);let GT=GR;
+/* ---------- shared evaluation of IR operators on literal strings ---------- */
+const pv=s=>s==='true'?true:s==='false'?false:+s;
+function ev(op,a,b){const f=/\./.test(a+(b||'')),x=pv(a),y=b===undefined?0:pv(b);let r;
+ switch(op){case'+':r=x+y;break;case'-':r=x-y;break;case'*':r=x*y;break;case'/':if(y==0)return null;r=f?x/y:Math.trunc(x/y);break;case'%':if(y==0)return null;r=x%y;break;case'<':r=x<y;break;case'>':r=x>y;break;case'<=':r=x<=y;break;case'>=':r=x>=y;break;case'==':r=x==y;break;case'!=':r=x!=y;break;case'&&':r=x&&y;break;case'||':r=x||y;break;case'neg':r=-x;break;case'not':r=!x;break;case'tof':return(+x).toFixed(1)}
+ return typeof r==='boolean'?''+r:(f&&Number.isInteger(r)?r.toFixed(1):''+r)}
+const isC=s=>/^(-?\d+(\.\d+)?|true|false)$/.test(s||''),W=q=>!['label','goto','iffalse','print'].includes(q.op);
+const KW={int:1,float:1,bool:1,if:1,else:1,while:1,print:1,true:1,false:1};
+/* ---------- parser (recursive descent, LL(1)-compatible) ---------- */
+function parse(T,tr){let p=0;const pk=()=>T[p],X=(exp,t=T[p])=>{throw{m:`Expected ${exp.map(e=>"'"+e+"'").join(' or ')} but found '${t.lex}'`,tok:t}};
+ const eat=t=>{if(T[p].type!==t)X([t]);tr.push(`match ${t}  [${T[p].lex}]`);return T[p++]};
+ const N=(k,label,c,tok,x={})=>({k,label,c,tok,...x});
+ const lv=[['||'],['&&'],['==','!='],['<','>','<=','>='],['+','-'],['*','/','%']];
+ function prim(){const t=pk();switch(t.type){case'intlit':case'floatlit':eat(t.type);return N('Lit',t.lex,[],t,{ty:t.type==='intlit'?'int':'float'});case'true':case'false':eat(t.type);return N('Lit',t.lex,[],t,{ty:'bool'});case'id':eat('id');return N('Id',t.lex,[],t);case'(':{eat('(');const e=ex();eat(')');return e}default:X([...GD.F.Prim])}}
+ function un(){const t=pk();if(t.type==='!'||t.type==='-'){eat(t.type);return N('Un',t.lex,[un()],t,{op:t.lex})}return prim()}
+ function bin(i){if(i===lv.length)return un();let l=bin(i+1);while(lv[i].includes(pk().type)){const o=eat(pk().type),r=bin(i+1);l=N('Bin',o.lex,[l,r],o,{op:o.lex})}return l}
+ function ex(){tr.push('Expr');return bin(0)}
+ function blk(){const o=eat('{'),c=[];while(pk().type!=='}'&&pk().type!=='$')c.push(stmt());eat('}');return N('Block','{ }',c,o)}
+ function stmt(){const t=pk();tr.push('Stmt -> '+t.type);switch(t.type){
+  case'int':case'float':case'bool':{eat(t.type);const id=eat('id');let i=[];if(pk().type==='='){eat('=');i=[ex()]}eat(';');return N('Decl',t.type+' '+id.lex,i,id,{name:id.lex,ty0:t.type})}
+  case'id':{const id=eat('id');eat('=');const e=ex();eat(';');return N('Assign',id.lex+' =',[e],id,{name:id.lex})}
+  case'print':{const k=eat('print');eat('(');const e=ex();eat(')');eat(';');return N('Print','print',[e],k)}
+  case'if':{const k=eat('if');eat('(');const c=ex();eat(')');const b=blk();let e=[];if(pk().type==='else'){eat('else');e=[blk()]}return N('If','if',[c,b,...e],k)}
+  case'while':{const k=eat('while');eat('(');const c=ex();eat(')');return N('While','while',[c,blk()],k)}
+  case'{':return blk();
+  default:X([...GD.F.Stmt])}}
+ const c=[];while(pk().type!=='$')c.push(stmt());return N('Program','program',c,T[0])}
+/* ---------- semantic analysis ---------- */
+function sem(ast,add){const sc=[{}],rows=[],cnt={},lk=n=>{for(let i=sc.length-1;i>=0;i--)if(sc[i][n])return sc[i][n]},num=t=>t==='int'||t==='float',E=(c,m,t)=>add('semantic','error',c,m,t);
+ function ex(n){let t;switch(n.k){
+  case'Lit':t=n.ty;break;
+  case'Id':{const s=lk(n.label);if(!s){E('E201',`'${n.label}' is not declared. Declare it first, for example: int ${n.label} = 0;`,n.tok);t='error'}else{n.sym=s;t=s.ty;if(!s.init)add('semantic','warning','W301',`'${n.label}' may be used before it is initialized`,n.tok)}break}
+  case'Un':{const a=ex(n.c[0]),ok=n.op==='!'?a==='bool':num(a);t=a==='error'?a:ok?a:(E('E203',`Operator '${n.op}' cannot be applied to ${a}`,n.tok),'error');break}
+  case'Bin':{const a=ex(n.c[0]),b=ex(n.c[1]),o=n.op;if(a==='error'||b==='error'){t='error';break}let ok,r;
+   if(['+','-','*','/'].includes(o)){ok=num(a)&&num(b);r=a==='float'||b==='float'?'float':'int'}else if(o==='%'){ok=a==='int'&&b==='int';r='int'}
+   else if(['<','>','<=','>='].includes(o)){ok=num(a)&&num(b);r='bool'}else if(o==='=='||o==='!='){ok=a===b||(num(a)&&num(b));r='bool'}else{ok=a==='bool'&&b==='bool';r='bool'}
+   t=ok?r:(E('E202',`Operator '${o}' cannot be applied to ${a} and ${b}`,n.tok),'error')}}
+  return n.ty=t}
+ const cmp=(n,s,t)=>{if(t!=='error'&&t!==s.ty&&!(s.ty==='float'&&t==='int'))E('E204',`Cannot assign ${t} to ${s.ty} variable '${s.name}'`,n.tok)};
+ const cond=n=>{const t=ex(n);if(t!=='error'&&t!=='bool')E('E205',`Condition must be bool but found ${t}. Use a comparison such as x > 0.`,n.tok)};
+ function st(n){switch(n.k){
+  case'Decl':{const t=n.c[0]?ex(n.c[0]):null,top=sc[sc.length-1];if(top[n.name]){E('E200',`'${n.name}' is already declared in this scope (line ${top[n.name].line})`,n.tok);break}
+   const c=cnt[n.name]=(cnt[n.name]||0)+1,s={name:n.name,ty:n.ty0,depth:sc.length-1,line:n.tok.line,init:!!n.c[0],uid:c>1?n.name+'_'+c:n.name};rows.push(s);top[n.name]=s;n.sym=s;if(t)cmp(n,s,t);break}
+  case'Assign':{const t=ex(n.c[0]),s=lk(n.name);if(!s){E('E201',`'${n.name}' is not declared. Declare it before assigning.`,n.tok);break}n.sym=s;cmp(n,s,t);s.init=true;break}
+  case'Print':ex(n.c[0]);break;
+  case'If':cond(n.c[0]);n.c.slice(1).forEach(st);break;
+  case'While':cond(n.c[0]);st(n.c[1]);break;
+  case'Block':sc.push({});n.c.forEach(st);sc.pop();break;
+  default:n.c.forEach(st)}}
+ st(ast);return rows}
+/* ---------- IR (three-address code) ---------- */
+function gen(ast){const code=[];let tn=0,ln=0;const T=()=>'t'+ ++tn,Lb=()=>'L'+ ++ln,em=(q,n)=>code.push({...q,line:n&&n.tok?n.tok.line:undefined});
+ const g=n=>{switch(n.k){case'Lit':return n.label;case'Id':return n.sym.uid;case'Un':{const a=g(n.c[0]),r=T();em({op:n.op==='!'?'not':'neg',a1:a,res:r},n);return r}case'Bin':{const a=g(n.c[0]),b=g(n.c[1]),r=T();em({op:n.op,a1:a,a2:b,res:r},n);return r}}};
+ const cv=(n,ty)=>{const v=g(n);if(ty==='float'&&n.ty==='int'){if(isC(v))return v+'.0';const r=T();em({op:'tof',a1:v,res:r},n);return r}return v};
+ const s=n=>{switch(n.k){
+  case'Decl':em({op:'=',a1:n.c[0]?cv(n.c[0],n.sym.ty):n.sym.ty==='float'?'0.0':n.sym.ty==='bool'?'false':'0',res:n.sym.uid},n);break;
+  case'Assign':em({op:'=',a1:cv(n.c[0],n.sym.ty),res:n.sym.uid},n);break;
+  case'Print':em({op:'print',a1:g(n.c[0])},n);break;
+  case'If':{const c=g(n.c[0]),a=Lb(),b=Lb();em({op:'iffalse',a1:c,res:a},n);s(n.c[1]);if(n.c[2]){em({op:'goto',res:b},n);em({op:'label',res:a});s(n.c[2]);em({op:'label',res:b})}else em({op:'label',res:a});break}
+  case'While':{const a=Lb(),b=Lb();em({op:'label',res:a},n);const c=g(n.c[0]);em({op:'iffalse',a1:c,res:b},n);s(n.c[1]);em({op:'goto',res:a},n);em({op:'label',res:b});break}
+  default:n.c.forEach(s)}};
+ s(ast);return code}
+const fq=q=>q.op==='label'?q.res+':':q.op==='goto'?'goto '+q.res:q.op==='iffalse'?`ifFalse ${q.a1} goto ${q.res}`:q.op==='print'?'print '+q.a1:q.op==='='?`${q.res} = ${q.a1}`:q.op==='neg'?`${q.res} = - ${q.a1}`:q.op==='not'?`${q.res} = ! ${q.a1}`:q.op==='tof'?`${q.res} = float(${q.a1})`:`${q.res} = ${q.a1} ${q.op} ${q.a2}`;
+/* ---------- optimizer ---------- */
+const PASS={
+constprop:{n:'Constant propagation',pre:'A name holds a literal assigned earlier in the same basic block (state resets at labels and jumps).',fn(c){let env={},k=0;c.forEach(q=>{if(q.op==='label'){env={};return}['a1','a2'].forEach(a=>{if(q[a]!=null&&env[q[a]]!==undefined){q[a]=env[q[a]];k++}});if(W(q)){if(q.op==='='&&isC(q.a1))env[q.res]=q.a1;else delete env[q.res]}if(q.op==='goto'||q.op==='iffalse')env={}});return[c,k]}},
+fold:{n:'Constant folding',pre:'Every operand is a literal. Division by zero is never folded. A constant branch condition removes or forces the jump.',fn(c){let k=0;const o=[];c.forEach(q=>{if(W(q)&&q.op!=='='&&isC(q.a1)&&(q.a2==null||isC(q.a2))){const v=ev(q.op,q.a1,q.a2==null?undefined:q.a2);if(v!==null){o.push({op:'=',a1:v,res:q.res,line:q.line});k++;return}}if(q.op==='iffalse'&&isC(q.a1)){k++;if(q.a1==='false')o.push({op:'goto',res:q.res,line:q.line});return}o.push(q)});return[o,k]}},
+cse:{n:'Common subexpression elimination',pre:'Same operator and operands were already computed in this basic block and none has been reassigned since.',fn(c){let av=[],k=0;c.forEach(q=>{if(['label','goto','iffalse'].includes(q.op)){av=[];return}if(!W(q))return;const ex=q.op!=='='&&q.op!=='tof';if(ex){const h=av.find(e=>e.op===q.op&&e.a1===q.a1&&e.a2===q.a2);if(h){q.op='=';q.a1=h.h;q.a2=undefined;k++}}av=av.filter(e=>e.h!==q.res&&e.a1!==q.res&&e.a2!==q.res);if(ex&&q.op!=='='&&q.a1!==q.res&&q.a2!==q.res)av.push({op:q.op,a1:q.a1,a2:q.a2,h:q.res})});return[c,k]}},
+dce:{n:'Dead-code elimination',pre:'The assigned name is never read anywhere and the instruction has no side effects (print is never removed).',fn(c){let k=0,ch=1;while(ch){ch=0;const u=new Set;c.forEach(q=>{if(q.a1!=null)u.add(q.a1);if(q.a2!=null)u.add(q.a2)});c=c.filter(q=>{const d=W(q)&&(!u.has(q.res)||(q.op==='='&&q.a1===q.res));if(d){k++;ch=1}return!d})}return[c,k]}}};
+function optimize(code,on){let c=JSON.parse(JSON.stringify(code));const tot={};for(let r=0;r<3;r++){let ch=0;for(const id of Object.keys(PASS))if(on[id]){const[o,k]=PASS[id].fn(c);c=o;if(k){ch=1;tot[id]=(tot[id]||0)+k}}if(!ch)break}return{code:c,tot}}
+function exec(code){const L={},env={},out=[];code.forEach((q,i)=>{if(q.op==='label')L[q.res]=i});let pc=0,n=0;const v=s=>isC(s)?s:(env[s]??'0');
+ while(pc<code.length){if(++n>20000){out.push('[stopped: step limit]');break}const q=code[pc++];if(q.op==='goto')pc=L[q.res];else if(q.op==='iffalse'){if(v(q.a1)==='false')pc=L[q.res]}else if(q.op==='print')out.push(v(q.a1));else if(q.op==='=')env[q.res]=v(q.a1);else if(q.op!=='label'){const r=ev(q.op,v(q.a1),q.a2==null?undefined:v(q.a2));if(r===null){out.push('[runtime error: division by zero]');break}env[q.res]=r}}return out}
+/* ---------- pseudo-assembly (virtual machine, booleans are 0/1) ---------- */
+const AO={'+':'ADD','-':'SUB','*':'MUL','/':'DIV','%':'MOD','<':'LT','>':'GT','<=':'LE','>=':'GE','==':'EQ','!=':'NE','&&':'AND','||':'OR',neg:'NEG',not:'NOT',tof:'ITOF'};
+function asm(c){const o=[],ld=(r,s)=>o.push(isC(s)?`LDI ${r}, ${s}`:`LD  ${r}, ${s}`);c.forEach((q,ix)=>{o.push('; IR '+(ix+1)+(q.line?' (source line '+q.line+')':''));switch(q.op){case'label':o.push(q.res+':');break;case'goto':o.push('JMP '+q.res);break;case'iffalse':ld('R1',q.a1);o.push('JZ  R1, '+q.res);break;case'print':ld('R1',q.a1);o.push('OUT R1');break;case'=':ld('R1',q.a1);o.push('ST  '+q.res+', R1');break;default:ld('R1',q.a1);if(q.a2!=null){ld('R2',q.a2);o.push(`${AO[q.op].padEnd(3)} R1, R1, R2`)}else o.push(`${AO[q.op].padEnd(3)} R1, R1`);o.push('ST  '+q.res+', R1')}});o.push('HALT');return o}
+/* ---------- pipeline ---------- */
+const ON={constprop:1,fold:1,cse:1,dce:1};let R,cur=0;
+function analyze(){DB=null;const src=$('#src').value,D=[],add=(phase,sev,code,msg,t)=>D.push({phase,sev,code,msg,s:t.off,e:t.end,line:t.line,col:t.col});
+ R={src,D,trace:[],ph:{lex:'ok',grammar:GD.conf.length||GD.lr.length?'fail':'ok',parse:'skip',sem:'skip',ir:'skip',opt:'skip',asm:'skip'}};
+ const lc=o=>{const b=src.slice(0,o);return[b.split('\n').length,o-b.lastIndexOf('\n')]},mk=(type,lex,off,cat)=>{const[line,col]=lc(off);return{type,lex,off,end:off+lex.length,line,col,cat}};
+ if(src.length>5000||src.split('\n').length>500){add('system','error','E900','Input too large: the limit is 5000 characters and 500 lines.',{off:0,end:0,line:1,col:1});R.T=[];R.ph.lex='fail';return}
+ const T=[],re=/\s+|\/\/[^\n]*|\d+\.\d+|\d+|[A-Za-z_]\w*|\|\||&&|==|!=|<=|>=|[-+*\/%<>=!(){};]/y;let i=0;
+ while(i<src.length){re.lastIndex=i;const m=re.exec(src);if(!m){add('lexical','error','E101',`Invalid character '${src[i]}'. Remove it or use a valid symbol.`,mk('?',src[i],i));i++;continue}
+  const s=m[0],off=i;i+=s.length;if(/^\s|^\/\//.test(s))continue;let ty,cat;
+  if(/^\d/.test(s)){ty=s.includes('.')?'floatlit':'intlit';cat='literal';if(/[A-Za-z_.]/.test(src[i]||''))add('lexical','error','E102',`Malformed number '${s}${src[i]}'. Use digits with at most one decimal point.`,mk(ty,s,off,cat))}
+  else if(/^[A-Za-z_]/.test(s)){ty=KW[s]?s:'id';cat=KW[s]?'keyword':'identifier'}else{ty=s;cat=/[(){};]/.test(s)?'punctuation':'operator'}
+  T.push(mk(ty,s,off,cat))}
+ R.T=T;if(D.length){R.ph.lex='fail';return}
+ T.push(mk('$','end of input',src.length,'eof'));
+ try{R.ast=parse(T,R.trace);R.ph.parse='ok'}catch(e){if(!e.m)throw e;R.ph.parse='fail';R.err=e.m;add('syntax','error','E110',e.m+'. Check the statement before this token.',e.tok);return}
+ R.rows=sem(R.ast,add);if(D.some(d=>d.sev==='error')){R.ph.sem='fail';return}R.ph.sem='ok';
+ R.code=gen(R.ast);R.ph.ir='ok';R.opt=optimize(R.code,ON);R.ph.opt='ok';R.asm=asm(R.opt.code);R.ph.asm='ok';R.o1=exec(R.code);R.o2=exec(R.opt.code)}
+/* ---------- views ---------- */
+function gview(g){const set=s=>'{ '+[...s].join(', ')+' }',pr=i=>esc(g.P[i][0]+' → '+(g.P[i][1].join(' ')||'ε')),ok=!g.conf.length&&!g.lr.length;
+ let h='<table><tr><th>Non-terminal</th><th>Nullable</th><th>FIRST</th><th>FOLLOW</th></tr>'+g.N.map(n=>`<tr><td>${esc(n)}</td><td>${g.nul[n]?'yes':'no'}</td><td>${esc(set(g.F[n]))}</td><td>${esc(set(g.Fo[n]))}</td></tr>`).join('')+'</table>';
+ h+=`<ul><li>${g.lr.length?'✕ Left recursion in: '+esc(g.lr.join(', ')):'✓ No left recursion (direct or indirect)'}</li><li>${g.cp.length?'! Left-factoring candidates: '+esc(g.cp.join('; ')):'✓ No common prefixes'}</li><li>${g.conf.length?'✕ '+g.conf.length+' conflicting table cell(s)':'✓ 0 conflicts across '+g.cells+' predictive-table cells'}</li></ul>`;
+ g.conf.forEach(([k,v])=>h+=`<p class="er">Conflict at [${esc(k)}]: ${v.map(pr).join('  vs  ')}</p>`);
+ h+=`<p><b>Verdict:</b> ${ok?'LL(1) test passed, so recursive descent / LL(1) is recommended. Evidence: no left recursion and no conflicting cells.':'LL(1) test failed, so a predictive parser is not recommended. Remove left recursion or left-factor, then re-check.'} SLR(1), CLR(1) and LALR(1) are not implemented in this release, so no compatibility is claimed for them.</p>`;
+ return h+`<details><summary>Left-factoring preview</summary><pre>${esc(lfp(g).join('\n')||'Nothing to factor.')}</pre><p class="n">After applying a change, recompute FIRST/FOLLOW and the table. A transformed grammar is not automatically LL(1).</p></details><details><summary>Predictive table cells (${g.cells})</summary><pre>`+Object.entries(g.T).map(([k,v])=>esc(`[${k}]  `+v.map(pr).join('  |  ').replace(/&amp;/g,'&'))).join('\n')+'</pre></details>'}
+const nr=(c,f)=>c?f():'<p class="n">Not reached. Fix the errors listed on the left, then press Analyze.</p>';
+const tree=n=>{const a=n.tok?`data-s="${n.tok.off}" data-e="${n.tok.end}"`:'',l=`${esc(n.k)} <b class="mono">${esc(n.label)}</b>${n.ty?' : '+n.ty:''}`;return n.c.length?`<details open><summary ${a}>${l}</summary>${n.c.map(tree).join('')}</details>`:`<div class="lf" ${a}>${l}</div>`};
+const dfa=t=>{if(t.cat==='identifier'||t.cat==='keyword'){let s='q0';[...t.lex].forEach((c,i)=>s+=` –${c}→ q1`);return s+'  (accept: '+(t.cat==='keyword'?'reserved word':'identifier')+')'}if(t.cat==='literal'){let s='q0',q='q0';[...t.lex].forEach(c=>{const n=c==='.'?'q2':(q==='q2'||q==='q3')?'q3':'q1';s+=` –${c}→ ${n}`;q=n});return s+'  (accept: number)'}return `q0 –${t.lex}→ qf  (single-step match)`};
+const TB=[
+['Tokens',R=>`<p class="n">One row per token. Click a row to highlight it in the editor and see the scanner states.</p><p><input id="tq" type="search" placeholder="Search tokens" aria-label="Search tokens"></p><table id="tt"><tr><th>#</th><th>Category</th><th>Lexeme</th><th>Line:Col</th></tr>${R.T.filter(t=>t.type!=='$').map((t,i)=>`<tr tabindex="0" data-s="${t.off}" data-e="${t.end}" data-i="${i}"><td>${i+1}</td><td>${t.cat}</td><td class="mono">${esc(t.lex)}</td><td>${t.line}:${t.col}</td></tr>`).join('')}</table><pre id="tr">Select a token to see its DFA trace.</pre>`],
+['Grammar',()=>`<p class="n">Edit the grammar to test it (use e for epsilon, one rule per line). The active parser always uses the built-in IV-Lang grammar shown at first.</p><textarea id="gt" rows="9" spellcheck="false" aria-label="Grammar">${esc(GT)}</textarea><div id="gres">${gview(gram(GT))}</div>`],
+['Parse tree',R=>nr(R.ast,()=>`<p class="n">Syntax tree of your program. Click a node to highlight its source. Collapse nodes with the arrows.</p><p><label>Zoom <input type="range" id="zm" min="50" max="200" value="100"></label> Legend: # literal, @ variable, ƒ operator, ▤ declaration, ◇ if, ↻ while, dashed box = block.</p>${svgTree(R.ast)}<div id="nd" class="pn" style="margin:8px 0">Click a node to see its type, children and grammar rule.</div><details><summary>Text tree</summary><div class="tree">${tree(R.ast)}</div></details><details><summary>Stack / input / action table (LL(1))</summary><table><tr><th>Stack (top at left)</th><th>Input</th><th>Action</th></tr>${llTrace(R.T).map(r=>`<tr><td class="mono">${esc(r[0])}</td><td class="mono">${esc(r[1].slice(0,60))}</td><td>${esc(r[2])}</td></tr>`).join('')}</table></details><details><summary>Parser trace (${R.trace.length} steps)</summary><pre>${esc(R.trace.join('\n'))}</pre></details>`)],
+['Semantics',R=>nr(R.rows,()=>`<p class="n">Symbol table built from declarations. Scope 0 is global; each block adds a level. Inner variables with a repeated name get a numbered internal name.</p><table><tr><th>Name</th><th>Type</th><th>Scope</th><th>Line</th><th>Initialized</th><th>Internal name</th></tr>${R.rows.map(s=>`<tr><td class="mono">${s.name}</td><td>${s.ty}</td><td>${s.depth}</td><td>${s.line}</td><td>${s.init?'yes':'no'}</td><td class="mono">${s.uid}</td></tr>`).join('')||'<tr><td colspan="6">No variables declared.</td></tr>'}</table><p>Result: ${R.D.length?R.D.length+' warning(s), no errors.':'no errors or warnings.'}</p>`)],
+['IR',R=>nr(R.code,()=>`<p class="n">Three-address code and its quadruples. Each row shows the source line that produced it.</p><table><tr><th>#</th><th>TAC</th><th>Quadruple (op, arg1, arg2, result)</th><th>Src line</th></tr>${R.code.map((q,i)=>`<tr><td>${i+1}</td><td class="mono">${esc(fq(q))}</td><td class="mono">(${esc([q.op==='='?'assign':q.op,q.a1??'-',q.a2??'-',q.res??'-'].join(', '))})</td><td>${q.line??''}</td></tr>`).join('')}</table>`)],
+['Optimize',R=>nr(R.opt,()=>{const A=R.code.map(fq),B=R.opt.code.map(fq),sa=new Set(A),sb=new Set(B),same=R.o1.join('|')===R.o2.join('|'),col=(L,o,c,m)=>L.map(l=>`<div class="mono ${o.has(l)?'':c}">${o.has(l)?'&nbsp;&nbsp;':m+' '}${esc(l)}</div>`).join('');
+ return`<p class="n">Toggle passes and compare. − marks removed or changed lines, + marks new ones. Both programs are run in a safe interpreter to confirm the same output.</p><p>${Object.keys(PASS).map(k=>`<label><input type="checkbox" data-p="${k}" ${ON[k]?'checked':''}> ${PASS[k].n}</label>`).join('')}</p><ul>${Object.keys(PASS).map(k=>`<li><b>${PASS[k].n}:</b> ${ON[k]?(R.opt.tot[k]||0)+' change(s)':'disabled'}. Safe when: ${PASS[k].pre}</li>`).join('')}</ul><div class="two"><div><b>Before (${A.length})</b>${col(A,sb,'rm','−')}</div><div><b>After (${B.length})</b>${col(B,sa,'ad','+')}</div></div><p><b>${same?'✓ Same output':'✕ Output differs'}</b><br>Original output: <code>${esc(R.o1.join(' ')||'(none)')}</code><br>Optimized output: <code>${esc(R.o2.join(' ')||'(none)')}</code></p>`})],
+['Assembly',R=>nr(R.asm,()=>`<p class="n">Pseudo-assembly for a tiny virtual machine, generated from the optimized IR. Registers R1 and R2 hold operands, memory names hold variables, booleans are 0 or 1.</p><pre>${esc(R.asm.join('\n'))}</pre>`)],
+['CFG',R=>nr(R.opt,()=>`<p class="n">Control-flow graph of the optimized IR. Each box is a basic block. Solid arrows fall through, dashed arrows are conditional (false) jumps, and arrows going up are loops.</p><div style="overflow:auto">${cfgSvg(R.opt.code)}</div>`)],
+['Registers',R=>nr(R.opt,()=>{const c=R.opt.code,r=ranges(c),a=alloc(r),ks=Object.keys(r).sort((p,q)=>r[p].s-r[q].s),n=c.length,u=22,w=130+n*u;return`<p class="n">Live ranges on the optimized IR, allocated by linear scan with 4 registers (R1 to R4). A dashed bar labelled mem means the value is spilled to memory.</p><div style="overflow:auto"><svg viewBox="0 0 ${w} ${ks.length*24+20}" style="width:${w}px;max-width:none" role="img" aria-label="Live ranges">${ks.map((k,i)=>`<text x="4" y="${i*24+21}">${esc(k)}</text><rect x="${100+r[k].s*u}" y="${i*24+6}" width="${(r[k].e-r[k].s+1)*u-4}" height="20" rx="4" fill="var(--acs)" stroke="var(--ac)" stroke-width="2" ${a[k]==='spill'?'stroke-dasharray="4 3"':''}/><text x="${104+r[k].s*u}" y="${i*24+21}">${a[k]==='spill'?'mem':a[k]}</text>`).join('')}</svg></div><p>Instruction index runs left to right (0 to ${n-1}). Spilled values: ${ks.filter(k=>a[k]==='spill').length}.</p>`})],
+['Debugger',R=>nr(R.code,()=>{if(!DB)dbReset();const c=R.code,q=c[DB.pc],on=i=>i===DB.pc&&!DB.done;return`<p class="n">Step through the IR one instruction at a time. Click a row to set or clear a breakpoint (●). Call stack: only main, because IV-Lang 1 has no functions.</p><p><button data-a="step">Step</button> <button data-a="cont">Continue</button> <button data-a="reset">Reset</button> ${DB.done?'<b>✓ Finished</b>':''}</p><div class="two"><pre>${c.map((x,i)=>`<span data-bp="${i}" style="cursor:pointer;display:block;${on(i)?'background:var(--acs);font-weight:600':''}">${DB.bp.has(i)?'●':' '}${on(i)?'▶':' '} ${String(i+1).padStart(2)}  ${esc(fq(x))}</span>`).join('')}</pre><div><b>Watch</b><table><tr><th>Name</th><th>Value</th></tr>${Object.entries(DB.env).map(([k,v])=>`<tr><td class="mono">${k}</td><td>${v}</td></tr>`).join('')||'<tr><td colspan="2">no values yet</td></tr>'}</table><p>Source line: <code>${q&&q.line?esc(R.src.split('\n')[q.line-1]):'-'}</code></p><p>Output: <code>${esc(DB.out.join(' '))||'-'}</code></p></div></div>`})],
+['Parser selection',()=>{const g=gram(GT),m=lrsum(g),ll=!g.conf.length&&!g.lr.length,rows=[['LL(1)',{n:'-',c:g.conf.length+g.lr.length,ex:[...g.conf.map(([k])=>'conflicting cell ['+k+']'),...g.lr.map(x=>'left recursion in '+x)].slice(0,4)}],['SLR(1)',m.slr],['LALR(1)',m.lalr],['CLR(1)',m.clr]],mx=Math.max(1,...rows.map(r=>r[1]&&r[1].n>0?r[1].n:0)),pk=ll?'LL(1) with recursive descent':(rows.slice(1).find(r=>r[1]&&r[1].c===0)||[])[0];return`<p class="n">Each method is tested on the grammar from the Grammar tab. The first method with zero conflicts is recommended, and LL(1) is tried first because it is simplest to build by hand.</p><table><tr><th>Method</th><th>States</th><th>Conflicts</th><th>Result</th></tr>${rows.map(([n,v])=>`<tr><td>${n}</td><td>${v?(v.n==='-'?'–':`<span style="display:inline-block;height:10px;width:${v.n/mx*120}px;background:var(--ac);border-radius:3px"></span> ${v.n}`):'over 2000 states'}</td><td>${v?v.c:'–'}</td><td>${v?(v.c?'✕ conflicts':'✓ accepted'):'not computed'}</td></tr>`).join('')}</table>${rows.map(([n,v])=>v&&v.ex.length?`<p class="er"><b>${n} evidence:</b><br>${v.ex.map(esc).join('<br>')}</p>`:'').join('')}<p><b>Recommended parser:</b> ${pk||'none of the implemented methods accepts this grammar. Rewrite it or remove the ambiguity.'}</p>`}],
+['Report',R=>`<p class="n">Select all and copy this text into your assignment report.</p><textarea rows="22" readonly>${esc(rpt(R))}</textarea>`]];
+function rpt(R){const L=['INTELLIVISION REPORT','','SOURCE',R.src,'','TOKENS',...(R.T||[]).filter(t=>t.type!=='$').map(t=>`${t.line}:${t.col}  ${t.cat}  ${t.lex}`),'',`GRAMMAR: LL(1) ${GD.conf.length||GD.lr.length?'FAILED':'passed'}; conflicts=${GD.conf.length}; recommended parser: recursive descent`,'','DIAGNOSTICS',...(R.D.length?R.D.map(d=>`${d.sev} ${d.code} ${d.line}:${d.col} ${d.msg}`):['none'])];
+ if(R.code)L.push('','TAC (original)',...R.code.map(fq),'','OPTIMIZATION',...Object.keys(PASS).map(k=>`${PASS[k].n}: ${ON[k]?(R.opt.tot[k]||0)+' change(s)':'disabled'}`),'','TAC (optimized)',...R.opt.code.map(fq),'','ASSEMBLY',...R.asm,'','OUTPUT original:  '+R.o1.join(' '),'OUTPUT optimized: '+R.o2.join(' '));return L.join('\n')}
+function svgTree(root){let x=0;const ns=[];(function lay(n,d){n.d=d;n.c.forEach(c=>lay(c,d+1));n.x=n.c.length?(n.c[0].x+n.c[n.c.length-1].x)/2:x++;ns.push(n)})(root,0);NL=ns;
+ const W=100,H=60,w=Math.max(x,1)*W+20,h=(Math.max(...ns.map(n=>n.d))+1)*H+10,cx=n=>n.x*W+60,cy=n=>n.d*H+28,kt={Program:'▣',Decl:'▤',Assign:'◧',Print:'▷',If:'◇',While:'↻',Block:'▢',Bin:'ƒ',Un:'ƒ',Lit:'#',Id:'@'};
+ return`<div style="overflow:auto"><svg id="sv" data-w="${w}" viewBox="0 0 ${w} ${h}" style="width:${w}px;max-width:none" role="img" aria-label="Syntax tree">`+ns.map(n=>n.c.map(c=>`<line x1="${cx(n)}" y1="${cy(n)+14}" x2="${cx(c)}" y2="${cy(c)-14}" stroke="var(--ln)" stroke-width="2"/>`).join('')).join('')+ns.map(n=>{const t=esc((['Lit','Id','Bin','Un','Decl','Assign'].includes(n.k)?n.label:n.k).slice(0,12)),a=n.tok?`data-s="${n.tok.off}" data-e="${n.tok.end}"`:'';return`<g ${a} data-n="${ns.indexOf(n)}" style="cursor:pointer"><rect x="${cx(n)-44}" y="${cy(n)-14}" width="88" height="28" rx="${n.k==='Lit'||n.k==='Id'?14:4}" fill="var(--sf)" stroke="var(--ac)" stroke-width="${n.c.length?2:1}" ${n.k==='Block'?'stroke-dasharray="4 3"':''}/><text x="${cx(n)}" y="${cy(n)+4}" text-anchor="middle">${kt[n.k]||''} ${t}</text></g>`}).join('')+'</svg></div>'}
+function cfg(code){const B=[];let b=null;code.forEach(q=>{if(!b||q.op==='label'){b={i:B.length,c:[]};B.push(b)}b.c.push(q);if(q.op==='goto'||q.op==='iffalse')b=null});const lb={};B.forEach(x=>{if(x.c[0].op==='label')lb[x.c[0].res]=x.i});const E=[];B.forEach(x=>{const l=x.c[x.c.length-1];if(l.op==='goto')E.push([x.i,lb[l.res],'']);else{if(l.op==='iffalse')E.push([x.i,lb[l.res],'false']);if(x.i+1<B.length)E.push([x.i,x.i+1,l.op==='iffalse'?'true':''])}});return{B,E}}
+function cfgSvg(code){const{B,E}=cfg(code),bw=280,y=[];let yy=20;B.forEach(b=>{y[b.i]=yy;b.h=14+b.c.length*16;yy+=b.h+34});const Wd=bw+190;let s=`<svg viewBox="0 0 ${Wd} ${yy}" style="width:${Wd}px;max-width:none" role="img" aria-label="Control flow graph"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="var(--mut)"/></marker></defs>`;
+ E.forEach(([a,b,l])=>{if(b===a+1){const ya=y[a]+B[a].h,xm=20+bw/2;s+=`<line x1="${xm}" y1="${ya}" x2="${xm}" y2="${y[b]}" stroke="var(--mut)" stroke-width="2" marker-end="url(#ar)"/>`+(l?`<text x="${xm+8}" y="${ya+20}">${l}</text>`:'')}else{const sy=y[a]+B[a].h/2,ey=y[b]+B[b].h/2,o=30+14*Math.abs(a-b),x=20+bw;s+=`<path d="M${x},${sy} C${x+o},${sy} ${x+o},${ey} ${x},${ey}" fill="none" stroke="var(--mut)" stroke-width="2" ${l?'stroke-dasharray="5 3"':''} marker-end="url(#ar)"/><text x="${x+6}" y="${sy-4}">${l||(b<a?'loop':'jump')}</text>`}});
+ B.forEach(b=>{s+=`<rect x="20" y="${y[b.i]}" width="${bw}" height="${b.h}" rx="6" fill="var(--sf)" stroke="var(--ac)" stroke-width="2"/><text x="28" y="${y[b.i]+17}" style="font-weight:600">B${b.i}</text>`+b.c.map((q,k)=>`<text x="64" y="${y[b.i]+17+k*16}">${esc(fq(q))}</text>`).join('')});return s+'</svg>'}
+function ranges(code){const r={};code.forEach((q,i)=>{const ns=[q.a1,q.a2];if(W(q))ns.push(q.res);ns.forEach(n=>{if(n!=null&&!isC(n)){r[n]=r[n]||{s:i,e:i};r[n].e=i}})});code.forEach((q,j)=>{if(q.op==='goto'){const li=code.findIndex(x=>x.op==='label'&&x.res===q.res);if(li>=0&&li<=j)Object.values(r).forEach(v=>{if(v.e>=li&&v.s<=j)v.e=Math.max(v.e,j)})}});return r}
+function alloc(r,K=4){const it=Object.entries(r).sort((a,b)=>a[1].s-b[1].s||a[1].e-b[1].e),free=[...Array(K)].map((_,i)=>'R'+(i+1)),act=[],res={};it.forEach(([n,v])=>{for(let i=act.length-1;i>=0;i--)if(act[i].e<v.s){free.push(act[i].r);act.splice(i,1)}if(free.length){const g=free.shift();act.push({n,e:v.e,r:g});res[n]=g}else{const w=act.reduce((a,b)=>b.e>a.e?b:a);if(w.e>v.e){res[n]=w.r;res[w.n]='spill';act[act.indexOf(w)]={n,e:v.e,r:w.r}}else res[n]='spill'}});return res}
+let DB=null;const dbReset=()=>{DB={pc:0,env:{},out:[],bp:DB?DB.bp:new Set(),n:0,done:false}};
+function dbStep(c){if(DB.done||DB.pc>=c.length){DB.done=true;return}const q=c[DB.pc++],v=s=>isC(s)?s:(DB.env[s]??'0'),fl=l=>c.findIndex(x=>x.op==='label'&&x.res===l);if(q.op==='goto')DB.pc=fl(q.res);else if(q.op==='iffalse'){if(v(q.a1)==='false')DB.pc=fl(q.res)}else if(q.op==='print')DB.out.push(v(q.a1));else if(q.op==='=')DB.env[q.res]=v(q.a1);else if(q.op!=='label'){const r=ev(q.op,v(q.a1),q.a2==null?undefined:v(q.a2));if(r===null){DB.out.push('[runtime error: division by zero]');DB.done=true}else DB.env[q.res]=r}if(DB.pc>=c.length||++DB.n>20000)DB.done=true}
+function lr(g){const P=[["S'",[g.N[0]]],...g.P],N=["S'",...g.N],isN=s=>N.includes(s);
+ const fsq=(seq,la)=>{const o=new Set;for(const s of seq){if(isN(s)){g.F[s].forEach(x=>o.add(x));if(!g.nul[s])return o}else{o.add(s);return o}}o.add(la);return o};
+ const clo=(I,k)=>{const m=new Map(I.map(i=>[i.join(),i])),q=[...m.values()];while(q.length){const[p,d,la]=q.pop(),r=P[p][1],s=r[d];if(s&&isN(s))P.forEach(([A],j)=>{if(A!==s)return;[...(k?fsq(r.slice(d+1),la):[''])].forEach(l=>{const it=[j,0,l],ky=it.join();if(!m.has(ky)){m.set(ky,it);q.push(it)}})})}return[...m.values()]};
+ const gt=(I,s,k)=>clo(I.filter(([p,d])=>P[p][1][d]===s).map(([p,d,l])=>[p,d+1,l]),k),key=I=>I.map(i=>i.join()).sort().join('|');
+ let big=0;const build=k=>{const S=[clo([[0,0,k?'$':'']],k)],idx={[key(S[0])]:0},T=[];for(let i=0;i<S.length;i++){if(S.length>2000){big=1;break}const sy=new Set(S[i].map(([p,d])=>P[p][1][d]).filter(Boolean));T[i]={};sy.forEach(s=>{const J=gt(S[i],s,k),kk=key(J);if(!(kk in idx)){idx[kk]=S.length;S.push(J)}T[i][s]=idx[kk]})}return{S,T}};
+ const cf=(S,T,k)=>{let c=0;const ex=[];S.forEach((I,i)=>{const a={};Object.keys(T[i]||{}).forEach(s=>{if(!isN(s))(a[s]??=new Set).add('s')});I.forEach(([p,d,l])=>{if(d===P[p][1].length)(k?[l]:p?[...g.Fo[P[p][0]]]:['$']).forEach(t=>(a[t]??=new Set).add('r'+p))});Object.entries(a).forEach(([t,v])=>{if(v.size>1){c++;if(ex.length<4)ex.push(`state ${i}, on '${t}': `+[...v].map(x=>x==='s'?'shift':'reduce '+P[+x.slice(1)][0]+' → '+(P[+x.slice(1)][1].join(' ')||'ε')).join(' / '))}})});return{c,ex,n:S.length}};
+ const A=build(0),B=build(1);if(big)return{big:1,slr:cf(A.S,A.T,0)};
+ const ck=I=>[...new Set(I.map(([p,d])=>p+','+d))].sort().join('|'),gp={},mp=[],M=[],MT=[];B.S.forEach((I,i)=>{const k=ck(I);if(!(k in gp))gp[k]=Object.keys(gp).length;mp[i]=gp[k]});B.S.forEach((I,i)=>{const q=mp[i];M[q]=[...(M[q]||[]),...I];MT[q]=MT[q]||{};Object.entries(B.T[i]||{}).forEach(([s,j])=>MT[q][s]=mp[j])});
+ return{slr:cf(A.S,A.T,0),clr:cf(B.S,B.T,1),lalr:cf(M,MT,1)}}
+let LC={k:'',v:null};const lrsum=g=>{const k=JSON.stringify(g.P);if(LC.k!==k)LC={k,v:lr(g)};return LC.v};
+let NL=[];const PO={Program:'Program → StmtList',Decl:'Stmt → Type id DeclTail ;',Assign:'Stmt → id = Expr ;',Print:'Stmt → print ( Expr ) ;',If:'Stmt → if ( Expr ) Block ElsePart',While:'Stmt → while ( Expr ) Block',Block:'Block → { StmtList }',Bin:'Binary level, e.g. AddT → AddOp MulE AddT',Un:'Un → ! Un | - Un',Lit:'Prim → intlit | floatlit | true | false',Id:'Prim → id'};
+function llTrace(T){const A=[],G=GD,st=['$',G.N[0]],ts=T.map(t=>t.type);let i=0;while(st.length&&A.length<400){const top=st[st.length-1],a=ts[i],row=x=>A.push([st.slice().reverse().join(' '),ts.slice(i).join(' '),x]);if(!G.N.includes(top)){if(top===a){row(top==='$'?'accept':'match '+a);st.pop();i++;if(top==='$')break}else{row('error: expected '+top);break}}else{const c=G.T[top+','+a];if(!c){row('error: no rule for ['+top+','+a+']');break}const p=G.P[c[0]];row(top+' → '+(p[1].join(' ')||'ε'));st.pop();for(let k=p[1].length-1;k>=0;k--)st.push(p[1][k])}}return A}
+const lfp=g=>{const o=[];g.N.forEach(n=>{const ps=g.P.filter(p=>p[0]===n&&p[1].length),f=ps.map(p=>p[1][0]);[...new Set(f.filter((x,i)=>f.indexOf(x)!==i))].forEach(x=>{const m=ps.filter(p=>p[1][0]===x);o.push(`${n} → ${x} ${n}'  |  (other alternatives)`,`${n}' → ${m.map(p=>p[1].slice(1).join(' ')||'ε').join(' | ')}`)})});return o};
+function hl(){$('#hl').innerHTML=esc($('#src').value).replace(/(\/\/[^\n]*)|\b(int|float|bool|if|else|while|print|true|false)\b|\b(\d+(?:\.\d+)?)\b/g,(m,c,k,n)=>c?`<span class="hc">${c}</span>`:k?`<span class="hk">${k}</span>`:`<span class="hn">${n}</span>`)+'\n'}
+const PN={lex:'Lexer',grammar:'Grammar',parse:'Parser',sem:'Semantics',ir:'IR',opt:'Optimizer',asm:'Assembly'};
+function view(){$('#stale').style.display='none';
+ $('#ph').innerHTML=Object.keys(PN).map((k,ix)=>`<button class="ph ${R.ph[k]}" data-t="${ix}"><i>${{ok:'✓',fail:'✕',skip:'–'}[R.ph[k]]}</i>${PN[k]}${R.ph[k]==='skip'?' (skipped)':''}</button>`).join('');
+ $('#dg').innerHTML=R.D.map(d=>`<button class="dg ${d.sev}" data-s="${d.s}" data-e="${d.e}"><b>${d.sev==='error'?'✕ Error':'! Warning'} ${d.code}</b> · line ${d.line}:${d.col}<br>${esc(d.msg)}</button>`).join('')||'<p class="n">No diagnostics.</p>';
+ $('#nav').innerHTML=TB.map((t,i)=>`<button role="tab" aria-selected="${i===cur}" data-t="${i}">${'▤Σ⌥◈≡⚡⚙⬡▦▶⚖▣'[i]} ${t[0]}</button>`).join('');
+ $('#body').innerHTML=R.T?TB[cur][1](R):'';
+ const cnt=n=>n?1+n.c.reduce((a,c)=>a+cnt(c),0):0,er=R.D.filter(d=>d.sev==='error').length,K=[[R.T?R.T.filter(t=>t.type!=='$').length:0,'tokens'],[cnt(R.ast),'AST nodes'],[R.rows?R.rows.length:0,'symbols'],[R.code?R.code.length:0,'IR instructions'],[R.opt?R.opt.code.length:0,'after optimization'],[er+' / '+(R.D.length-er),'errors / warnings']];
+ $('#kp').innerHTML=K.map(([v,l])=>`<div class="kc"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('#sb').textContent=`IV-Lang 1 – ${R.src.split('\n').length} lines – ${R.ph.lex==='fail'?'lexical error':R.ph.parse==='fail'?'syntax error':er?'semantic errors':'compiled successfully'} – everything runs in your browser`;gut()}
+function gut(){hl();$('#gut').textContent=Array.from({length:$('#src').value.split('\n').length},(_,i)=>i+1).join('\n')}
+const EXS={'Valid program':`int price = 10;\nint quantity = 3;\nint total = price * quantity;\nif (total > 20) {\n  print(total);\n} else {\n  print(0);\n}`,
+'Optimization demo':`int a = 2 + 3;\nint b = a * 4;\nint c = a * 4;\nint unused = 99;\nint i = 0;\nwhile (i < 3) {\n  print(i + b);\n  i = i + 1;\n}\nprint(c - b);`,
+'Semantic error':`int score = 90;\nprint(result);\nbool ok = score + 1;`,
+'Syntax error':`int x = 5\nprint(x);`,
+'Lexical error':`int x = 5 @ 3;\nfloat y = 2.5.1;`,
+'Nested scopes':`int x = 1;\nif (x == 1) {\n  int x = 2;\n  print(x);\n}\nprint(x);`,
+'Float math':`float r = 2.5;\nfloat area = 3.14 * r * r;\nprint(area);\nprint(7 / 2);`,
+'Boolean logic':`bool a = true;\nbool b = 3 > 2 && !false;\nif (a || b) { print(1); }`,
+'Type error':`int n = 5;\nbool f = n;\nint m = 2.5;\nif (n) { print(n); }`,
+'Countdown loop':`int i = 3;\nwhile (i > 0) {\n  print(i * 2);\n  i = i - 1;\n}`};
+$('#ex').innerHTML=Object.keys(EXS).map(k=>`<option>${k}</option>`).join('');
+const go=()=>{analyze();view()};
+$('#go').onclick=go;$('#ex').onchange=()=>{$('#src').value=EXS[$('#ex').value];go()};
+$('#src').oninput=()=>{$('#stale').style.display='inline';gut()};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-s]');if(el){const t=$('#src');t.focus();t.setSelectionRange(+el.dataset.s,+el.dataset.e)}
+ const r=e.target.closest('[data-i]');if(r&&$('#tr'))$('#tr').textContent=dfa(R.T.filter(t=>t.type!=='$')[+r.dataset.i]);
+ const a=e.target.closest('[data-a]');if(a){if(a.dataset.a==='reset')dbReset();else if(a.dataset.a==='step')dbStep(R.code);else do{dbStep(R.code)}while(!DB.done&&!DB.bp.has(DB.pc));view()}
+ const bp=e.target.closest('[data-bp]');if(bp){const i=+bp.dataset.bp;DB.bp.has(i)?DB.bp.delete(i):DB.bp.add(i);view()}
+ const nn=e.target.closest('[data-n]');if(nn&&$('#nd')){const n=NL[+nn.dataset.n];$('#nd').innerHTML=`<b>${esc(n.k)}</b> <code>${esc(n.label)}</code><br>Type: ${n.ty||'n/a'} · Children: ${n.c.length}${n.tok?' · Source: line '+n.tok.line+', col '+n.tok.col:''}<br>Grammar rule: <code>${esc(PO[n.k]||'')}</code>`}
+ const b=e.target.closest('[data-t]');if(b){cur=+b.dataset.t;view()}});
+document.addEventListener('change',e=>{const p=e.target.dataset.p;if(p){ON[p]=e.target.checked?1:0;go()}});
+document.addEventListener('input',e=>{if(e.target.id==='tq'){const q=e.target.value.toLowerCase();document.querySelectorAll('#tt tr[data-i]').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q))}if(e.target.id==='zm'){const s=$('#sv');s.style.width=s.dataset.w*e.target.value/100+'px'}if(e.target.id==='gt'){GT=e.target.value;$('#gres').innerHTML=gview(gram(GT))}});
+$('#th').onclick=()=>{const r=document.documentElement;r.dataset.theme=(r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark'};$('#src').addEventListener('scroll',()=>{$('#gut').scrollTop=$('#hl').scrollTop=$('#src').scrollTop;$('#hl').scrollLeft=$('#src').scrollLeft});$('#cl').onclick=()=>{$('#src').value='';go()};
+$('#src').value=EXS['Valid program'];go();
+</script></body></html>
